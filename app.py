@@ -1,21 +1,25 @@
 import requests
 def main():
-    data = get_data(get_info())
+    lat_long = get_latitude_longitude()
+    data_lat_long = get_data(lat_long)
+    data = get_data(get_info(data_lat_long))
     weather = get_daily_weather(data)
     maxweather = get_max_weather(weather)
     print_daily_weather(weather)
     print_daily_bilan(weather, maxweather)
-def get_info():
-    print("Bienvenu dans l'application météo de RandoTop ! ")
+def get_latitude_longitude():
     desination = input("Où désirez vous allez ? : ").capitalize().strip()
-    latitude = input("Indiquez la latitude : ")
-    longitude = input("Indiquez la longitude : ")
+    url = f'https://geocoding-api.open-meteo.com/v1/search?name={desination}&count=10&language=fr&format=json&countryCode=FR'
+    return url
+def get_info(prompt):
+    print("Bienvenu dans l'application météo de RandoTop ! ")
+    latitude = prompt['results'][0]['latitude']
+    longitude = prompt['results'][0]['longitude']
     try:
         float(longitude)
         float(latitude)
         url = f'https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&daily=temperature_2m_max,precipitation_sum,wind_speed_10m_max&models=meteofrance_seamless&timezone=auto'
         print("Récupération des données ...")
-        print(f'Prévisions disponibles sur 7 jours pour {desination} :')
         return url
     except:
         print("Coordonnées invalides")
@@ -72,10 +76,10 @@ def print_daily_bilan(daily_weather, get_bilan):
         if weather['Favorable'] == "Temps favorable":
             fav += 1
     print('Bilan de la semaine')
-    print(f'Jour favorable : {fav} / 7')
+    print(f'Jour favorable : {fav} / 4')
     print(f'Température moyenne : {get_bilan["t_moy"]} °C')
     print(f'Précipitations totales : {get_bilan["p_total"]} mm')
-    if fav >= 5:
+    if fav >= 3:
         print("C'est une excellente semaine pour la randonnée")
     else:
         print("Conseil : Evitez la randonnée cette semaine !")
